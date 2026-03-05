@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Counter App</title>
+
+<style>
+
+body{
+    margin:0;
+    background:rgb(8, 18, 16);
+    color:white;
+    font-family:Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    text-align:center;
+}
+
+
+#greeting{
+    position:absolute;
+}
+
+#title{
+    opacity:0;
+    transform:translateX(-10vw);
+    animation:slideIn 1.5s cubic-bezier(0.22,3,0.36,1) forwards;
+}
+#title{
+    opacity:0;
+    transform:translateX(-10vw);
+}
+
+@keyframes slideIn{
+    to{
+        transform: translateX(0px);
+        opacity:1;
+    }
+}
+
+#desc{
+    opacity:0;
+    transform:translateY(20px);
+    transition:all 1s ease;       
+     transform:translateX(0);
+
+}
+
+#desc.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.fade-out{
+    opacity:0;
+    transition:opacity 1s ease;
+}
+
+#timer{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+}
+
+#timer h2{
+    font-size:150px;
+    margin-bottom:20px;
+}
+
+button{
+    padding:10px 25px;
+    margin:8px;
+    font-size:16px;
+    cursor:pointer;
+    border:none;
+    border-radius:5px;
+    background:white;
+    color:black;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#555;
+    color:white;
+}
+
+/* ---------------- TOAST ---------------- */
+
+#toast{
+    position:fixed;
+    bottom:30px;
+    right:30px;
+    padding:12px 20px;
+    border-radius:6px;
+    opacity:0;
+    transform:translateY(20px);
+    transition:all 0.4s ease;
+    color:white;
+    font-size:14px;
+}
+
+#toast.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.toast-success{ background:#2ecc71; }
+.toast-error{ background:#e74c3c; }
+.toast-warning{ background:#f39c12; }
+
+</style>
+</head>
+
+<body>
+
+<!-- GREETING -->
+<div id="greeting">
+    <h1 id="title">Simple Counter App</h1>
+    <h3 id="desc">
+        A simple tool for counting things and keeping track of numbers
+    </h3>
+</div>
+
+<!-- TIMER -->
+<div id="timer">
+    <h2 id="time">00:00</h2>
+    <div>
+        <button id="start">Start</button>
+        <button id="stop">Stop</button>
+        <button id="reset">Reset</button>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+
+
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    const desc = document.getElementById("desc");
+    const greeting = document.getElementById("greeting");
+    const timer = document.getElementById("timer");
+
+    setTimeout(()=>{ desc.classList.add("show"); },1500);
+
+    setTimeout(()=>{ greeting.classList.add("fade-out"); },3500);
+
+    setTimeout(()=>{
+        greeting.style.display="none";
+        timer.style.display="flex";
+    },4500);
+
+});
+
+/* ---------------- TOAST FUNCTION ---------------- */
+
+function showToast(message,type){
+
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+
+    toast.className = "";
+    toast.classList.add("show");
+
+    if(type === "success") toast.classList.add("toast-success");
+    if(type === "error") toast.classList.add("toast-error");
+    if(type === "warning") toast.classList.add("toast-warning");
+
+    setTimeout(()=>{
+        toast.classList.remove("show");
+    },2000);
+}
+
+/* ---------------- TIMER LOGIC ---------------- */
+
+let seconds = 0;
+let interval = null;
+const display = document.getElementById("time");
+
+function updateDisplay(){
+    let mins = Math.floor(seconds/60);
+    let secs = seconds%60;
+
+    mins = mins < 10 ? "0"+mins : mins;
+    secs = secs < 10 ? "0"+secs : secs;
+
+    display.textContent = mins + ":" + secs;
+}
+
+document.getElementById("start").addEventListener("click",function(){
+    if(interval === null){
+        interval = setInterval(()=>{
+            seconds++;
+            updateDisplay();
+        },1000);
+
+        showToast("Timer Started","success");
+    }
+    else{
+        showToast("Timer already running","warning");
+    }
+});
+
+document.getElementById("stop").addEventListener("click",function(){
+    if(interval !== null){
+
+        if(confirm("Are you sure you want to stop the timer?")){
+            clearInterval(interval);
+            interval = null;
+            showToast("Timer Stopped","error");
+        }
+
+    }
+    else{
+        showToast("Timer is not running","warning");
+    }
+});
+
+document.getElementById("reset").addEventListener("click",function(){
+
+    if(interval === null){
+        showToast("Timer is not running", "warning");
+        return;
+    }
+
+    if(confirm("Are you sure you want to reset the timer?")){
+        clearInterval(interval);
+        interval = null;
+        seconds = 0;
+        updateDisplay();
+        showToast("Timer Reset Successfully","success");
+    }
+  
+
+});
+
+</script>
+
+</body>
+</html>
